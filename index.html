@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T.P.S. English Academy | Result Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --secondary: #fdfdfd;
+            --accent: #ff9800;
+            --glass: rgba(255, 255, 255, 0.2);
+            --glass-border: rgba(255, 255, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Glassmorphism Containers */
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            width: 100%;
+            max-width: 500px;
+            color: white;
+            text-align: center;
+        }
+
+        .result-container {
+            max-width: 800px;
+            display: none;
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 15px;
+        }
+
+        h1 { margin-bottom: 10px; font-weight: 700; }
+        p.subtitle { margin-bottom: 30px; opacity: 0.9; }
+
+        /* Form Styling */
+        input {
+            width: 100%;
+            padding: 12px 20px;
+            margin: 10px 0;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255,255,255,0.9);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 30px;
+            border: none;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        /* Marksheet Layout */
+        .marksheet-header { border-bottom: 3px solid var(--primary); margin-bottom: 20px; padding-bottom: 10px; }
+        .school-name { font-size: 1.8rem; color: var(--primary); font-weight: 800; }
+        .student-info { display: grid; grid-template-columns: 1fr 1fr; text-align: left; margin-bottom: 30px; gap: 10px; background: #f9f9f9; padding: 15px; border-radius: 10px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #f4f4f4; color: #555; }
+
+        .total-row { background: var(--primary); color: white; font-weight: bold; }
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-print { background: #333; }
+        .btn-back { background: #777; }
+
+        .error { color: #ffeb3b; margin-top: 10px; font-size: 0.9rem; display: none; }
+
+        @media print {
+            body { background: white; }
+            .container, .btn-group, .subtitle { display: none !important; }
+            .result-container { display: block !important; width: 100%; border: none; box-shadow: none; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-box" class="container">
+        <h1>T.P.S. Academy</h1>
+        <p class="subtitle">Student Results Portal</p>
+        <input type="text" id="studentName" placeholder="Enter Full Name (e.g. Student 1)">
+        <input type="text" id="rollNumber" placeholder="Enter Roll Number (S.R.)">
+        <button onclick="login()">View Result</button>
+        <p id="error-msg" class="error">Invalid Name or Roll Number. Please try again.</p>
+    </div>
+
+    <div id="result-box" class="result-container">
+        <div class="marksheet-header">
+            <div class="school-name">T.P.S. ENGLISH ACADEMY</div>
+            <p>Academic Year 2025-2026 | Progress Report</p>
+        </div>
+
+        <div class="student-info">
+            <div><strong>Name:</strong> <span id="res-name"></span></div>
+            <div><strong>Roll No (S.R.):</strong> <span id="res-roll"></span></div>
+            <div><strong>Class:</strong> Final Grade</div>
+            <div><strong>Status:</strong> <span style="color: green; font-weight: bold;">PASSED</span></div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Marks Obtained</th>
+                </tr>
+            </thead>
+            <tbody id="marks-body">
+                </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td>TOTAL SCORE</td>
+                    <td id="res-total"></td>
+                </tr>
+                <tr class="total-row">
+                    <td>PERCENTAGE</td>
+                    <td id="res-percent"></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="btn-group">
+            <button class="btn-print" onclick="window.print()">Download PDF / Print</button>
+            <button class="btn-back" onclick="location.reload()">Back to Login</button>
+        </div>
+    </div>
+
+    <script>
+        // Extracted Data from Image
+        const studentData = [
+            { id: "140221", name: "Student 1", lang: 90, math: 103, eng: 120, arts: 234, total: 547 },
+            { id: "140222", name: "Student 2", lang: 125, math: 129, eng: 128, arts: 165, total: 547 },
+            { id: "140261", name: "Student 3", lang: 89, math: 78, eng: 65, arts: 280, total: 512 },
+            { id: "140225", name: "Student 4", lang: 90, math: 78, eng: 56, arts: 234, total: 458 },
+            { id: "140224", name: "Student 5", lang: 56, math: 120, eng: 34, arts: 234, total: 444 },
+            { id: "140263", name: "Student 6", lang: 58, math: 78, eng: 80, arts: 195, total: 411 },
+            { id: "140227", name: "Student 7", lang: 45, math: 120, eng: 90, arts: 154, total: 409 },
+            { id: "140262", name: "Student 8", lang: 87, math: 120, eng: 78, arts: 120, total: 405 },
+            { id: "140243", name: "Student 9", lang: 89, math: 67, eng: 120, arts: 120, total: 396 },
+            { id: "140229", name: "Student 10", lang: 103, math: 67, eng: 65, arts: 120, total: 355 },
+            { id: "140244", name: "Student 11", lang: 78, math: 120, eng: 78, arts: 78, total: 354 },
+            { id: "140226", name: "Student 12", lang: 45, math: 67, eng: 87, arts: 145, total: 344 },
+            { id: "140253", name: "Student 13", lang: 59, math: 78, eng: 120, arts: 85, total: 342 },
+            { id: "140228", name: "Student 14", lang: 56, math: 78, eng: 34, arts: 167, total: 335 },
+            { id: "140249", name: "Student 15", lang: 85, math: 92, eng: 90, arts: 67, total: 334 },
+            { id: "140252", name: "Student 16", lang: 99, math: 89, eng: 78, arts: 67, total: 333 },
+            { id: "140232", name: "Student 17", lang: 120, math: 45, eng: 65, arts: 90, total: 320 },
+            { id: "140238", name: "Student 18", lang: 85, math: 103, eng: 87, arts: 45, total: 320 },
+            { id: "140247", name: "Student 19", lang: 59, math: 85, eng: 56, arts: 120, total: 320 },
+            { id: "140241", name: "Student 20", lang: 65, math: 120, eng: 65, arts: 56, total: 306 }
+        ];
+
+        function login() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            const rollInput = document.getElementById('rollNumber').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+
+            // Find student
+            const student = studentData.find(s => s.name.toLowerCase() === nameInput.toLowerCase() && s.id === rollInput);
+
+            if (student) {
+                showResult(student);
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function showResult(student) {
+            document.getElementById('login-box').style.display = 'none';
+            document.getElementById('result-box').style.display = 'block';
+            document.body.style.background = "#f0f2f5";
+
+            document.getElementById('res-name').innerText = student.name;
+            document.getElementById('res-roll').innerText = student.id;
+            
+            // Assume Max Marks per subject is 150 for language/math/eng and 300 for Arts (based on totals)
+            // Or more simply, calculate percentage based on the table's "Average" logic.
+            const percentage = ((student.total / 800) * 100).toFixed(2); // Estimated max 800
+
+            const marksHTML = `
+                <tr><td>Language</td><td>${student.lang}</td></tr>
+                <tr><td>Mathematics</td><td>${student.math}</td></tr>
+                <tr><td>English</td><td>${student.eng}</td></tr>
+                <tr><td>Arts Comprehensive</td><td>${student.arts}</td></tr>
+            `;
+            
+            document.getElementById('marks-body').innerHTML = marksHTML;
+            document.getElementById('res-total').innerText = student.total;
+            document.getElementById('res-percent').innerText = (student.total / 4).toFixed(2) + "%"; // Using average logic from image
+        }
+    </script>
+</body>
+</html>
+
